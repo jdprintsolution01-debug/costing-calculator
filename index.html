@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JD Printastic - Pricing Calculator</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, cyan, magenta, yellow, black);
+      background-size: 300% 300%;
+      animation: gradientBG 12s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px 0;
+      flex-direction: column;
+    }
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .container {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      width: 750px;
+      padding: 30px;
+      margin: 10px auto;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 28px;
+      background: linear-gradient(to right, cyan, magenta, yellow, black);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .materials { margin-bottom: 20px; }
+    .material {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 0.8fr auto;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .directMaterial {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .material input, .directMaterial input {
+      padding: 8px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .unitCostOutput {
+      background: #f3f3f3;
+      text-align: center;
+      font-weight: bold;
+      color: #333;
+    }
+    .removeBtn {
+      background: magenta;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .addBtn, .addDirectBtn, .saveBtn, .resetBtn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      background: linear-gradient(90deg, cyan, magenta, yellow, black);
+      border: none;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .addBtn:hover, .addDirectBtn:hover, .saveBtn:hover, .resetBtn:hover {
+      transform: scale(1.05);
+    }
+    label {
+      display: block;
+      margin-top: 20px;
+      font-weight: bold;
+      color: #333;
+    }
+    #markup {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 20px;
+      background: #fafafa;
+      border-radius: 12px;
+      border: 2px dashed #ccc;
+    }
+    .result h3 { margin-bottom: 10px; font-size: 20px; color: #333; }
+    .result ul { list-style: none; padding: 0; margin: 0 0 15px 0; }
+    .result ul li { margin: 5px 0; font-size: 16px; color: #444; }
+    .result p { margin: 8px 0; font-size: 20px; font-weight: bold; color: #222; }
+    .records {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f9f9f9;
+      border-radius: 12px;
+      border: 2px solid #ddd;
+    }
+    .records h3 {
+      margin-bottom: 10px;
+      font-size: 20px;
+      color: #333;
+    }
+    .recordItem {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 10px;
+      margin-bottom: 8px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    .recordItem input {
+      border: none;
+      font-weight: bold;
+      font-size: 16px;
+      flex: 1;
+      margin-right: 10px;
+    }
+    .recordItem button {
+      margin-left: 5px;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      color: white;
+    }
+    .loadBtn { background: cyan; }
+    .deleteBtn { background: red; }
+    footer {
+      margin-top: 20px;
+      padding: 15px;
+      text-align: center;
+      font-size: 14px;
+      color: #fff;
+      background: linear-gradient(90deg, cyan, magenta, yellow, black);
+      border-radius: 12px;
+      width: 750px;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Your Company Name<br>Pricing and Costing Calculator</h1>
+
+    <div class="materials" id="materials">
+      <div class="material">
+        <input type="text" class="nameInput" placeholder="Material name" oninput="calculate()">
+        <input type="number" class="qtyInput" placeholder="Qty (pcs)" oninput="calculate()">
+        <input type="number" class="packCostInput" placeholder="Pack Price (₱)" oninput="calculate()">
+        <input type="text" class="unitCostOutput" placeholder="₱/pc" readonly>
+        <button class="removeBtn" onclick="removeMaterial(this)">×</button>
+      </div>
+    </div>
+
+    <button class="addBtn" onclick="addMaterial()">+ Add Material</button>
+    <button class="addDirectBtn" onclick="addDirectMaterial()">+ Add Direct Per Piece</button>
+
+    <label for="markup">Markup (%)</label>
+    <input type="number" id="markup" placeholder="Enter markup percentage" oninput="calculate()">
+
+    <div class="result" id="result">
+      <h3>Breakdown</h3>
+      <ul id="breakdown"></ul>
+      <p>Total Cost: ₱0.00</p>
+      <p>Final Price: ₱0.00</p>
+      <p>Profit: ₱0.00</p>
+    </div>
+
+    <button class="saveBtn" onclick="saveRecord()">💾 Add to Record</button>
+    <button class="resetBtn" onclick="resetCalculator()">🔄 Reset</button>
+
+    <div class="records">
+      <h3>Saved Records</h3>
+      <div id="recordList"></div>
+    </div>
+  </div>
+
+  <footer>
+    Contact: jdprintsolution01@gmail.com | Call, Whatsapp, Viber: 0968-541-2605
+  </footer>
+
+  <script>
+    function addMaterial() {
+      let materials = document.getElementById("materials");
+      let div = document.createElement("div");
+      div.className = "material";
+      div.innerHTML = `
+        <input type="text" class="nameInput" placeholder="Material name" oninput="calculate()">
+        <input type="number" class="qtyInput" placeholder="Qty (pcs)" oninput="calculate()">
+        <input type="number" class="packCostInput" placeholder="Pack Price (₱)" oninput="calculate()">
+        <input type="text" class="unitCostOutput" placeholder="₱/pc" readonly>
+        <button class="removeBtn" onclick="removeMaterial(this)">×</button>
+      `;
+      materials.appendChild(div);
+    }
+
+    function addDirectMaterial() {
+      let materials = document.getElementById("materials");
+      let div = document.createElement("div");
+      div.className = "directMaterial";
+      div.innerHTML = `
+        <input type="text" class="directNameInput" placeholder="Material name" oninput="calculate()">
+        <input type="number" class="directCostInput" placeholder="₱ per pc" oninput="calculate()">
+        <button class="removeBtn" onclick="removeMaterial(this)">×</button>
+      `;
+      materials.appendChild(div);
+    }
+
+    function removeMaterial(button) {
+      button.parentElement.remove();
+      calculate();
+    }
+
+    function calculate() {
+      let breakdownList = document.getElementById("breakdown");
+      breakdownList.innerHTML = "";
+
+      let totalCost = 0;
+      let materialsData = [];
+
+      document.querySelectorAll(".material").forEach(material => {
+        let name = material.querySelector(".nameInput").value || "Unnamed";
+        let qty = parseFloat(material.querySelector(".qtyInput").value) || 0;
+        let packCost = parseFloat(material.querySelector(".packCostInput").value) || 0;
+        let unitField = material.querySelector(".unitCostOutput");
+
+        let unitCost = (qty > 0) ? (packCost / qty) : 0;
+        unitField.value = unitCost > 0 ? "₱" + unitCost.toFixed(2) : "";
+
+        if (unitCost > 0) {
+          totalCost += unitCost;
+          materialsData.push({type:"pack", name, qty, packCost, unitCost});
+          let li = document.createElement("li");
+          li.textContent = `${name} → ₱${unitCost.toFixed(2)} per pc`;
+          breakdownList.appendChild(li);
+        }
+      });
+
+      document.querySelectorAll(".directMaterial").forEach(direct => {
+        let name = direct.querySelector(".directNameInput").value || "Unnamed";
+        let perPiece = parseFloat(direct.querySelector(".directCostInput").value) || 0;
+
+        if (perPiece > 0) {
+          totalCost += perPiece;
+          materialsData.push({type:"direct", name, perPiece});
+          let li = document.createElement("li");
+          li.textContent = `${name} → ₱${perPiece.toFixed(2)} per pc (direct)`;
+          breakdownList.appendChild(li);
+        }
+      });
+
+      let markup = parseFloat(document.getElementById("markup").value) || 0;
+      let finalPrice = totalCost + (totalCost * (markup / 100));
+      let profit = finalPrice - totalCost;
+
+      document.getElementById("result").innerHTML = `
+        <h3>Breakdown</h3>
+        <ul id="breakdown">${breakdownList.innerHTML}</ul>
+        <p>Total Cost: ₱${totalCost.toFixed(2)}</p>
+        <p>Final Price: ₱${finalPrice.toFixed(2)}</p>
+        <p>Profit: ₱${profit.toFixed(2)}</p>
+      `;
+
+      window.currentRecord = {materials: materialsData, markup, totalCost, finalPrice, profit};
+    }
+
+    function resetCalculator() {
+      document.getElementById("materials").innerHTML = `
+        <div class="material">
+          <input type="text" class="nameInput" placeholder="Material name" oninput="calculate()">
+          <input type="number" class="qtyInput" placeholder="Qty (pcs)" oninput="calculate()">
+          <input type="number" class="packCostInput" placeholder="Pack Price (₱)" oninput="calculate()">
+          <input type="text" class="unitCostOutput" placeholder="₱/pc" readonly>
+          <button class="removeBtn" onclick="removeMaterial(this)">×</button>
+        </div>
+      `;
+      document.getElementById("markup").value = "";
+      document.getElementById("result").innerHTML = `
+        <h3>Breakdown</h3>
+        <ul id="breakdown"></ul>
+        <p>Total Cost: ₱0.00</p>
+        <p>Final Price: ₱0.00</p>
+        <p>Profit: ₱0.00</p>
+      `;
+      window.currentRecord = null;
+    }
+
+    function saveRecord() {
+      let name = prompt("Enter product name:", "My Product");
+      if (!name) return;
+
+      let records = JSON.parse(localStorage.getItem("jd_records") || "[]");
+      records.push({name, data: window.currentRecord});
+      localStorage.setItem("jd_records", JSON.stringify(records));
+
+      loadRecords();
+      alert("Record saved!");
+    }
+
+    function loadRecords() {
+      let records = JSON.parse(localStorage.getItem("jd_records") || "[]");
+      let recordList = document.getElementById("recordList");
+      recordList.innerHTML = "";
+
+      records.forEach((record, index) => {
+        let div = document.createElement("div");
+        div.className = "recordItem";
+        div.innerHTML = `
+          <input type="text" value="${record.name}" onchange="renameRecord(${index}, this.value)">
+          <button class="loadBtn" onclick="loadRecord(${index})">Load</button>
+          <button class="deleteBtn" onclick="deleteRecord(${index})">Delete</button>
+        `;
+        recordList.appendChild(div);
+      });
+    }
+
+    function renameRecord(index, newName) {
+      let records = JSON.parse(localStorage.getItem("jd_records") || "[]");
+      records[index].name = newName;
+      localStorage.setItem("jd_records", JSON.stringify(records));
+    }
+
+    function loadRecord(index) {
+      let records = JSON.parse(localStorage.getItem("jd_records") || "[]");
+      let record = records[index].data;
+
+      let materialsDiv = document.getElementById("materials");
+      materialsDiv.innerHTML = "";
+
+      record.materials.forEach(mat => {
+        if (mat.type === "pack") {
+          let div = document.createElement("div");
+          div.className = "material";
+          div.innerHTML = `
+            <input type="text" class="nameInput" value="${mat.name}" oninput="calculate()">
+            <input type="number" class="qtyInput" value="${mat.qty}" oninput="calculate()">
+            <input type="number" class="packCostInput" value="${mat.packCost}" oninput="calculate()">
+            <input type="text" class="unitCostOutput" value="₱${mat.unitCost.toFixed(2)}" readonly>
+            <button class="removeBtn" onclick="removeMaterial(this)">×</button>
+          `;
+          materialsDiv.appendChild(div);
+        } else if (mat.type === "direct") {
+          let div = document.createElement("div");
+          div.className = "directMaterial";
+          div.innerHTML = `
+            <input type="text" class="directNameInput" value="${mat.name}" oninput="calculate()">
+            <input type="number" class="directCostInput" value="${mat.perPiece}" oninput="calculate()">
+            <button class="removeBtn" onclick="removeMaterial(this)">×</button>
+          `;
+          materialsDiv.appendChild(div);
+        }
+      });
+
+      document.getElementById("markup").value = record.markup;
+      calculate();
+    }
+
+    function deleteRecord(index) {
+      let records = JSON.parse(localStorage.getItem("jd_records") || "[]");
+      records.splice(index, 1);
+      localStorage.setItem("jd_records", JSON.stringify(records));
+      loadRecords();
+    }
+
+    window.onload = loadRecords;
+  </script>
+</body>
+</html>
